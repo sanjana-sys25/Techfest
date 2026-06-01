@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEURAL_CORE // Cybernetic Enhancements</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- DESIGN SYSTEM & CSS VARIABLES --- */
+        :root {
+            --bg-base: #050508;
+            --bg-surface: rgba(10, 11, 18, 0.7);
+            --bg-surface-glow: rgba(0, 242, 254, 0.03);
+            --neon-cyan: #00f2fe;
+            --neon-magenta: #4facfe;
+            --text-primary: #f0f3f9;
+            --text-muted: #8a99ad;
+            --border-glow: rgba(0, 242, 254, 0.2);
+            --font-display: 'Orbitron', sans-serif;
+            --font-sans: 'Rajdhani', sans-serif;
+            --font-mono: 'Fira Code', monospace;
+            --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* --- RESET & GLOBAL STYLES --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 18px;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* Scanline Overlay Effect */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 9999;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+        }
+
+        /* Cyber Grid Background */
+        .grid-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(to right, rgba(0, 242, 254, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 242, 254, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+        }
+
+        /* --- UTILITIES & REUSABLE COMPONENTS --- */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .glitch-text {
+            font-family: var(--font-display);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            color: var(--text-primary);
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+        }
+
+        .cyber-btn {
+            background: transparent;
+            border: 1px solid var(--neon-cyan);
+            padding: 12px 28px;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--neon-cyan);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition-smooth);
+            clip-path: polygon(0 0, 90% 0, 100% 30%, 100% 100%, 10% 100%, 0 70%);
+        }
+
+        .cyber-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(45deg, var(--neon-magenta), var(--neon-cyan));
+            z-index: -1;
+            opacity: 0;
+            transition: var(--transition-smooth);
+        }
+
+        .cyber-btn:hover {
+            color: var(--bg-base);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.6);
+            border-color: transparent;
+        }
+
+        .cyber-btn:hover::before {
+            opacity: 1;
+        }
+
+        /* --- HEADER & NAVIGATION --- */
+        header {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            background: rgba(5, 5, 8, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-glow);
+            z-index: 100;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 24px;
+            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-family: var(--font-display);
+            font-size: 13px;
+            letter-spacing: 1px;
+            transition: var(--transition-smooth);
+            position: relative;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 8px rgba(0, 242, 254, 0.6);
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            padding: 180px 0 100px 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .hero-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .hero-tag {
+            font-family: var(--font-mono);
+            color: var(--neon-cyan);
+            font-size: 14px;
+            margin-bottom: 16px;
+            display: block;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-size: 56px;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            font-weight: 900;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 20px;
+            margin-bottom: 40px;
+            max-width: 500px;
+        }
+
+        /* Visual Element: Neural Frame Interaction */
+        .hero-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hud-circle {
+            width: 380px;
+            height: 380px;
+            border: 2px dashed var(--border-glow);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: spin 40s linear infinite;
+            position: relative;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .hud-inner {
+            width: 80%;
+            height: 80%;
+            border: 1px solid var(--neon-cyan);
+            border-radius: 50%;
+            box-shadow: inset 0 0 30px rgba(0, 242, 254, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .core-display {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            color: var(--neon-magenta);
+            animation: pulse 2s infinite alternate;
+        }
+
+        @keyframes pulse { 0% { opacity: 0.4; } 100% { opacity: 1; } }
+
+        /* --- TECH SPECS & AUGMENTATION SECTION --- */
+        .specs {
+            padding: 100px 0;
+            background: linear-gradient(180deg, transparent, rgba(10,11,18,0.5), transparent);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .grid-specs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        /* Cyber Glassmorphism Card */
+        .spec-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glow);
+            padding: 40px 30px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+            cursor: pointer;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 88% 100%, 0 100%);
+        }
+
+        .spec-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--neon-cyan);
+            transition: var(--transition-smooth);
+        }
+
+        .spec-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-cyan);
+            background: var(--bg-surface-glow);
+            box-shadow: 0 10px 30px rgba(0, 242, 254, 0.05);
+        }
+
+        .spec-card:hover::before {
+            height: 50%;
+            background: var(--neon-magenta);
+        }
+
+        .spec-icon {
+            font-size: 32px;
+            color: var(--neon-cyan);
+            margin-bottom: 24px;
+        }
+
+        .spec-card h3 {
+            font-family: var(--font-display);
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .spec-card p {
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        /* --- INTERACTIVE SYSTEM TERMINAL --- */
+        .terminal-section {
+            padding: 100px 0;
+        }
+
+        .terminal-wrapper {
+            background: #020204;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .terminal-bar {
+            background: #0f172a;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .terminal-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .dot.r { background: #ef4444; }
+        .dot.y { background: #eab308; }
+        .dot.g { background: #22c55e; }
+
+        .terminal-title {
+            color: var(--text-muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .terminal-body {
+            padding: 24px;
+            min-height: 280px;
+            color: #38bdf8;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .terminal-input-line {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            color: var(--neon-cyan);
+            margin-top: auto;
+        }
+
+        .terminal-input-line input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 14px;
+            width: 100%;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            border-top: 1px solid var(--border-glow);
+            padding: 40px 0;
+            background: #030305;
+        }
+
+        .footer-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .socials {
+            display: flex;
+            gap: 20px;
+        }
+
+        .socials a {
+            color: var(--text-muted);
+            transition: var(--transition-smooth);
+            font-size: 18px;
+        }
+
+        .socials a:hover {
+            color: var(--neon-cyan);
+        }
+
+        /* --- RESPONSIVE MEDIA QUERIES --- */
+        @media (max-width: 992px) {
+            .hero h1 { font-size: 44px; }
+            .hero-wrapper { grid-template-columns: 1fr; gap: 40px; text-align: center; }
+            .hero p { margin: 0 auto 40px auto; }
+            .hero-visual { order: -1; }
+        }
+
+        @media (max-width: 768px) {
+            nav { height: 70px; }
+            .nav-links { display: none; } /* Kept clean without heavy JS mobile frameworks */
+            .hero h1 { font-size: 36px; }
+            .hud-circle { width: 280px; height: 280px; }
+            .footer-wrapper { flex-direction: column; gap: 20px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="grid-bg"></div>
+
+    <!-- HEADER / NAVIGATION -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <i class="fa-solid fa-microchip"></i> NEURAL_CORE
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#hero" class="active">SYSTEM_HOME</a></li>
+                    <li><a href="#specs">AUGMENTATIONS</a></li>
+                    <li><a href="#terminal">INTERFACE</a></li>
+                </ul>
+                <button class="cyber-btn" onclick="document.getElementById('terminal-input').focus();">Initialize</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="hero">
+        <div class="container">
+            <div class="hero-wrapper">
+                <div class="hero-content">
+                    <span class="hero-tag">[ System Status: Operational ]</span>
+                    <h1 class="glitch-text">Upgrade Your Biological Architecture</h1>
+                    <p>Sub-dermal hardware integrations, sensory overclocking modules, and neural-link overrides. Eliminate organic limits.</p>
+                    <button class="cyber-btn" onclick="executeCommand('help')">Explore Core Modules</button>
+                </div>
+                <div class="hero-visual">
+                    <div class="hud-circle">
+                        <div class="hud-inner">
+                            <span class="core-display">&lt; SYNC_OK // 98.4% &gt;</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TECH SPECS / MODULES SECTION -->
+    <section class="specs" id="specs">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="glitch-text">Hardware Modifications</h2>
+                <p style="color: var(--text-muted);">Standardized cybernetic platforms built for continuous high-load throughput.</p>
+            </div>
+            <div class="grid-specs">
+                <div class="spec-card" onclick="executeCommand('load optical')">
+                    <div class="spec-icon"><i class="fa-solid fa-eye"></i></div>
+                    <h3>Ocular Engine v4.2</h3>
+                    <p>Real-time spectrum analysis, kinetic targeting matrices, and thermal overlay mapping mapped straight to the visual cortex.</p>
+                </div>
+                <div class="spec-card" onclick="executeCommand('load neural')">
+                    <div class="spec-icon"><i class="fa-solid fa-brain"></i></div>
+                    <h3>Synaptic Accelerators</h3>
+                    <p>Overclock processing capabilities to lower localized runtime perception down to microseconds. Full cognitive independence.</p>
+                </div>
+                <div class="spec-card" onclick="executeCommand('load dermal')">
+                    <div class="spec-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h3>Carbon Mesh Plating</h3>
+                    <p>Sub-dermal ballistic dispersion structures interwoven with standard human muscle tissue layers for hidden durability.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE TERMINAL SECTION -->
+    <section class="terminal-section" id="terminal">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="glitch-text">Direct Diagnostics Console</h2>
+                <p style="color: var(--text-muted)">Query system diagnostics instantly. Try entering 'help', 'status', or selecting modules above.</p>
+            </div>
+            <div class="terminal-wrapper">
+                <div class="terminal-bar">
+                    <div class="terminal-dots">
+                        <div class="dot r"></div>
+                        <div class="dot y"></div>
+                        <div class="dot g"></div>
+                    </div>
+                    <div class="terminal-title">system_shell_v1.08</div>
+                    <div><i class="fa-solid fa-wifi" style="color: var(--neon-cyan);"></i></div>
+                </div>
+                <div class="terminal-body" id="terminal-output">
+                    <div>// NEURAL_CORE Initial Diagnostics Loading...</div>
+                    <div>// All sub-routines running normally. Secure connection confirmed.</div>
+                    <div>// Type a command below to communicate with the host frame.</div>
+                </div>
+                <div class="terminal-bar" style="border-top: 1px solid #1e293b; border-bottom: none;">
+                    <div class="terminal-input-line">
+                        <span>root@neural_core:~#</span>
+                        <input type="text" id="terminal-input" placeholder="..." autocomplete="off" autofocus>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="footer-wrapper">
+                <div>&copy; 2026 NEURAL_CORE Technologies. System metrics secure.</div>
+                <div class="socials">
+                    <a href="#"><i class="fa-brands fa-github"></i></a>
+                    <a href="#"><i class="fa-brands fa-discord"></i></a>
+                    <a href="#"><i class="fa-solid fa-terminal"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE TERMINAL LOGIC -->
+    <script>
+        const terminalInput = document.getElementById('terminal-input');
+        const terminalOutput = document.getElementById('terminal-output');
+
+        terminalInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const command = this.value.trim();
+                if(command) {
+                    executeCommand(command);
+                    this.value = '';
+                }
+            }
+        });
+
+        function executeCommand(cmd) {
+            // Append User Input Line
+            const userLine = document.createElement('div');
+            userLine.style.color = 'var(--text-primary)';
+            userLine.innerHTML = `<span style="color: var(--neon-cyan)">root@neural_core:~#</span> ${cmd}`;
+            terminalOutput.appendChild(userLine);
+
+            const responseLine = document.createElement('div');
+            responseLine.style.marginHeight = '10px';
+            
+            const lowerCmd = cmd.toLowerCase();
+
+            if (lowerCmd === 'help') {
+                responseLine.innerHTML = `Available Directives:<br>
+                - <span style="color: var(--neon-magenta)">status</span> : View current organic sync rates.<br>
+                - <span style="color: var(--neon-magenta)">load [module]</span> : Load specs (e.g., 'load optical', 'load neural', 'load dermal').<br>
+                - <span style="color: var(--neon-magenta)">clear</span> : Flush out terminal session cache.`;
+            } else if (lowerCmd === 'status') {
+                responseLine.innerHTML = `CORE SYNC: <span style="color: #22c55e">OPTIMAL (98.4%)</span><br>Biometric Variance: 0.02%<br>Hardware Temperature: 34.2°C<br>Neural Latency: 0.4ms`;
+            } else if (lowerCmd === 'clear') {
+                terminalOutput.innerHTML = '';
+                return;
+            } else if (lowerCmd.startsWith('load ')) {
+                const module = lowerCmd.split(' ')[1];
+                if (module === 'optical') {
+                    responseLine.innerHTML = `> Initializing Ocular Engine data frame...<br>> Status: Approved for implantation.<br>> Standard configuration load complete.`;
+                } else if (module === 'neural') {
+                    responseLine.innerHTML = `> Running simulation for Synaptic Acceleration...<br>> Perception Matrix altered. Runtime execution optimized.`;
+                } else if (module === 'dermal') {
+                    responseLine.innerHTML = `> Engaging structural mapping for Carbon Mesh...<br>> Integrity: 100%. Ballistic protection baseline confirmed.`;
+                } else {
+                    responseLine.innerHTML = `Unknown installation module target. Type 'help' for options.`;
+                    responseLine.style.color = '#ef4444';
+                }
+            } else {
+                responseLine.innerHTML = `Command line input '${cmd}' unrecognized. Initiate 'help' for terminal map.`;
+                responseLine.style.color = '#ef4444';
+            }
+
+            terminalOutput.appendChild(responseLine);
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        }
+    </script>
+</body>
+</html>
